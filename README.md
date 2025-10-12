@@ -16,8 +16,6 @@ This package is useful for applications that need to manage, validate, or automa
 
 ## Installation
 
-Install Host Info:
-
 ```bash
 uv pip install config-inspector
 ```
@@ -41,7 +39,7 @@ make open_coverage
 
 ## Issues
 
-If you experience any issues, please create an [issue](https://bitbucket.org/tsantor/config-inspector/issues) on Github.
+If you experience any issues, please create an [issue](https://bitbucket.org/tsantor/config-inspector/issues) on Bitbucket.
 
 ## Example Usage
 

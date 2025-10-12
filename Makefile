@@ -197,19 +197,23 @@ rsync_to_pi:	## Sync files to Raspberry Pi
 		--exclude='.vscode' --exclude='node_modules' --exclude='dist' --exclude='*.egg-info'
 
 uv_add_dev_dependencies:  ## Add dev dependencies
-	uv add twine wheel build ruff pipdeptree pre-commit --group dev
+	uv add twine wheel build setuptools ruff pipdeptree pre-commit --group dev
 
 uv_add_test_dependencies:  ## Add test dependencies
-	uv add pytest pytest-cov pytest-mock coverage --group test
+	uv add pytest pytest-cov pytest-mock pytest-asyncio coverage --group test
 
 uv_add_basic:  ## Install basic dependencies
-	uv add click pydantic rich toml sentry-sdk psutil setuptools build
+	uv add click pydantic rich toml sentry-sdk psutil
 
 uv_add_async:  ## Install async dependencies
 	uv add aiomqtt httpx aiofiles
 
 uv_add_rpi:	## Install Raspberry Pi specific dependencies
 	uv add RPi.GPIO
+
+uv_upgrade_and_sync:	## Upgrade all dependencies and sync
+	uv lock --upgrade
+	uv sync --all-groups
 
 install_uv:	## Install uv
 	curl -LsSf https://astral.sh/uv/install.sh | sh
