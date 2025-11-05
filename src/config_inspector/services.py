@@ -87,7 +87,8 @@ class FileContentService:
             raise ValueError(msg)
 
         meta = self.metadata_service.get_metadata(filepath, label)
-        content = filepath.read_text(encoding="utf-8")
+        # Should we ignore errors or replace invalid chars?
+        content = filepath.read_text(encoding="utf-8", errors="replace")
         payload = FilePayload(meta, content)
 
         return payload.to_dict(key)

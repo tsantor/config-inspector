@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 
 from config_inspector.updaters import ConfigUpdater
@@ -6,6 +7,8 @@ from config_inspector.updaters import JsonConfigUpdater
 from config_inspector.updaters import PlainTextUpdater
 
 # from config_inspector.updaters import TomlConfigUpdater
+
+logger = logging.getLogger(__name__)
 
 
 class ConfigManager:
@@ -19,8 +22,10 @@ class ConfigManager:
             ".toml": PlainTextUpdater(),
             ".json": JsonConfigUpdater(),
             ".bat": PlainTextUpdater(),
+            ".ps1": PlainTextUpdater(),
             ".cmd": PlainTextUpdater(),
             ".sh": PlainTextUpdater(),
+            ".js": PlainTextUpdater(),
         }
 
     def update(self, filepath: Path, content: str | dict) -> None:
@@ -30,6 +35,7 @@ class ConfigManager:
 
         if not updater:
             msg = f"No updater found for file type: {ext}"
+            logging.error(msg)
             raise ValueError(msg)
 
         updater.update(filepath, content)
