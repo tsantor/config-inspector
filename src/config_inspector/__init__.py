@@ -28,7 +28,7 @@ from .updaters import TomlConfigUpdater
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.ERROR)
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 __all__ = [
     "ArchiveExtractor",

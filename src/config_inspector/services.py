@@ -59,7 +59,7 @@ class FileMetadataService:
 
 
 class FileContentService:
-    """Service for reading file contents with size validation."""
+    """Service for reading/writing file contents with size validation."""
 
     def __init__(
         self,
@@ -92,3 +92,7 @@ class FileContentService:
         payload = FilePayload(meta, content)
 
         return payload.to_dict(key)
+
+    def save_text(self, filepath: Path, content: str) -> None:
+        """Save content to file."""
+        filepath.write_text(content, encoding="utf-8", errors="replace")

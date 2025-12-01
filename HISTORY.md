@@ -2,9 +2,12 @@
 
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 0.1.3 (2025-12-01)
+- ADDED: When writing a file with `FileContentService.write_text()` we set utf-8 errors to `replace`.
+
 ## 0.1.2 (2025-11-11)
 
-- ADDED: When reading a file with `FileContentService` we set utf-8 errors to `replace`.
+- ADDED: When reading a file with `FileContentService.get_payload` we set utf-8 errors to `replace`.
 
 ## 0.1.1 (2025-11-05)
 

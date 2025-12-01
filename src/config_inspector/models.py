@@ -58,7 +58,7 @@ class FilePayload:
     meta: FileMeta
     content: str
 
-    def to_dict(self, key: str) -> dict:
+    def to_dict(self, key: str | None = None) -> dict:
         """
         Convert to dictionary with content included.
 
@@ -70,4 +70,6 @@ class FilePayload:
         """
         result = self.meta.to_dict()
         result["content"] = self.content
+        if key is None:
+            return result
         return {key: result}
