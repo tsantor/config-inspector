@@ -23,12 +23,13 @@ from .updaters import IniConfigUpdater
 from .updaters import JsonConfigUpdater
 from .updaters import PlainTextUpdater
 from .updaters import TomlConfigUpdater
+from .updaters import updater_factory
 
 # Basic logger setup; users of this package can configure logging as needed
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.ERROR)
 
-__version__ = "0.1.3"
+__version__ = "0.1.4"
 
 __all__ = [
     "ArchiveExtractor",
@@ -43,4 +44,5 @@ __all__ = [
     "JsonConfigUpdater",
     "PlainTextUpdater",
     "TomlConfigUpdater",
+    "updater_factory",
 ]

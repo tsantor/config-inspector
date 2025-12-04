@@ -8,6 +8,7 @@ from config_inspector.updaters import IniConfigUpdater
 from config_inspector.updaters import JsonConfigUpdater
 from config_inspector.updaters import PlainTextUpdater
 from config_inspector.updaters import TomlConfigUpdater
+from config_inspector.updaters import updater_factory
 
 
 def test_ini_config_updater_valid(tmp_path):
@@ -68,3 +69,11 @@ def test_plain_text_updater(tmp_path):
     content = "hello world"
     updater.update(txt_file, content)
     assert txt_file.read_text() == content
+
+
+def test_updater_factory():
+    assert isinstance(updater_factory(".ini"), IniConfigUpdater)
+    assert isinstance(updater_factory(".toml"), TomlConfigUpdater)
+    assert isinstance(updater_factory(".json"), JsonConfigUpdater)
+    assert isinstance(updater_factory(".txt"), PlainTextUpdater)
+    assert isinstance(updater_factory(".unknown"), PlainTextUpdater)

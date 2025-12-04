@@ -75,3 +75,22 @@ def test_file_content_service_nonexistent(tmp_path):
 
     payload = content_service.get_payload(file, key="file")
     assert payload == {}
+
+
+def test_file_content_service_no_key(tmp_path):
+    file = tmp_path / "test.txt"
+    file.write_text("hello world")
+
+    meta_service = FileMetadataService(
+        size_formatter=DummySizeFormatter(), datetime_formatter=DummyDateTimeFormatter()
+    )
+    content_service = FileContentService(meta_service, max_size_bytes=100)
+
+    payload = content_service.get_payload(file, key=None, label="lbl")
+    assert payload["label"] == "lbl"
+    assert payload["name"] == "test.txt"
+    assert payload["ext"] == ".txt"
+    assert payload["size"].endswith("bytes")
+    assert payload["lang"] == "text"
+    assert isinstance(payload["modified"], str)
+    assert payload["content"] == "hello world"

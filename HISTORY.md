@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 0.1.4 (2025-12-04)
+- ADDED: tox and more test coverage
+- ADDED: `updater_factory` to get the correspinding file updater by looking at the file extension.
+
 ## 0.1.3 (2025-12-01)
 - ADDED: When writing a file with `FileContentService.write_text()` we set utf-8 errors to `replace`.
 

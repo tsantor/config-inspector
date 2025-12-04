@@ -53,7 +53,7 @@ class IniConfigUpdater(ConfigUpdater):
             logger.warning("INI decode error: %s", err)
             raise
 
-        filepath.write_text(content, encoding="utf8")
+        filepath.write_text(content, encoding="utf8", errors="replace")
 
 
 class TomlConfigUpdater(ConfigUpdater):
@@ -81,7 +81,7 @@ class TomlConfigUpdater(ConfigUpdater):
 
         # Merge and save
         existing.update(content)
-        filepath.write_text(toml.dumps(existing), encoding="utf8")
+        filepath.write_text(toml.dumps(existing), encoding="utf8", errors="replace")
 
 
 class JsonConfigUpdater(ConfigUpdater):
@@ -109,7 +109,9 @@ class JsonConfigUpdater(ConfigUpdater):
 
         # Merge and save
         existing.update(content)
-        filepath.write_text(json.dumps(existing, indent=4), encoding="utf8")
+        filepath.write_text(
+            json.dumps(existing, indent=4), encoding="utf8", errors="replace"
+        )
 
 
 class PlainTextUpdater(ConfigUpdater):
@@ -124,4 +126,31 @@ class PlainTextUpdater(ConfigUpdater):
             content: New content as string
         """
         logger.info("Updating file: %s", filepath)
-        filepath.write_text(content, encoding="utf8")
+        filepath.write_text(content, encoding="utf8", errors="replace")
+
+
+def updater_factory(file_extension: str) -> ConfigUpdater:
+    """
+    Factory function to get appropriate ConfigUpdater based on file extension.
+
+    Args:
+        file_extension: File extension (e.g., '.ini', '.toml', '.json', '.txt')
+
+    Returns:
+        Instance of ConfigUpdater
+
+    Raises:
+        ValueError: If no suitable updater is found
+    """
+    ext = file_extension.lower()
+    if ext == ".ini":
+        return IniConfigUpdater()
+    if ext == ".toml":
+        return TomlConfigUpdater()
+    if ext == ".json":
+        return JsonConfigUpdater()
+    if ext in {".txt", ".sh", ".bat"}:
+        return PlainTextUpdater()
+
+    # logger.warning("No updater available for extension: %s", file_extension)
+    return PlainTextUpdater()

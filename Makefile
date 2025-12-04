@@ -22,11 +22,9 @@ help:
 # -----------------------------------------------------------------------------
 
 PYTHON_VERSION=3.13.1
-package_name=config_inspector
-package_version=0.1.3
 aws_profile=xstudios
 s3_bucket=xstudios-pypi
-wheel_name=${package_name}-${package_version}-py3-none-any.whl
+wheel_name=$(shell ls dist/*.whl | head -n 1 | xargs -n 1 basename)
 package_url=https://${s3_bucket}.s3.amazonaws.com/${wheel_name}
 
 # START - Generic commands
@@ -92,6 +90,9 @@ coverage_skip:  ## Run tests with coverage and skip covered
 
 open_coverage:  ## Open coverage report
 	open htmlcov/index.html
+
+tox:  ## Run tox
+	uv run tox
 
 # -----------------------------------------------------------------------------
 # Ruff
@@ -167,9 +168,6 @@ twine_name_available:	## Check if package URL returns 404
 # X Studios S3 PyPi
 # -----------------------------------------------------------------------------
 
-create_latest_copy: dist  ## Create latest copy of distro
-	cp dist/*.whl dist/${package_name}-latest-py3-none-any.whl
-
 push_to_s3:  ## Push distro to S3 bucket
 	aws s3 sync --profile=${aws_profile} --acl public-read ./dist/ s3://${s3_bucket}/ \
         --exclude "*" --include "*.whl"
@@ -189,7 +187,7 @@ rsync_to_pi:	## Sync files to Raspberry Pi
 	rsync -avz . ${user}@${host}:${remote_dir} --delete \
 		--exclude=".DS_Store" --exclude='.git' --exclude='.venv' \
 		--exclude=".coverage" --exclude='htmlcov' --exclude='__pycache__' \
-		--exclude='.pytest_cache' --exclude='.ruff_cache' \
+		--exclude='.pytest_cache' --exclude='.ruff_cache' --exclude='.tox' \
 		--exclude='.vscode' --exclude='node_modules' --exclude='dist' --exclude='*.egg-info'
 
 uv_add_dev_dependencies:  ## Add dev dependencies
@@ -215,5 +213,3 @@ install_uv:	## Install uv
 	curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Add your project specific commands here
-
-
