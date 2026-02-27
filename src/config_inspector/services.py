@@ -68,27 +68,58 @@ class FileContentService:
     ):
         self.metadata_service = metadata_service
         self.max_size_bytes = max_size_bytes
+        self.size_policy = FileSizePolicy(max_size_bytes=max_size_bytes)
+        self.file_reader = FileReader()
+        self.payload_assembler = PayloadAssembler()
 
     def is_valid_size(self, filepath: Path) -> bool:
         """Check if file size is within limits."""
-        return filepath.stat().st_size < self.max_size_bytes
+        return self.size_policy.is_valid(filepath)
 
-    def get_payload(self, filepath: Path, key: str, label: str | None = None) -> dict:
+    def get_payload(self, filepath: Path, key: str | None, label: str | None = None) -> dict:
         """Get file contents as payload with metadata."""
         if not filepath.is_file():
             return {}
 
-        if not self.is_valid_size(filepath):
-            size = filepath.stat().st_size
-            msg = (
-                f"File {filepath} is too large ({size} bytes, "
-                f"max {self.max_size_bytes} bytes)"
-            )
-            raise ValueError(msg)
+        self.size_policy.ensure_within_limit(filepath)
 
         meta = self.metadata_service.get_metadata(filepath, label)
-        # Should we ignore errors or replace invalid chars?
-        content = filepath.read_text(encoding="utf-8", errors="replace")
-        payload = FilePayload(meta, content)
+        content = self.file_reader.read(filepath)
+        payload = self.payload_assembler.assemble(meta, content)
 
         return payload.to_dict(key)
+
+
+class FileSizePolicy:
+    """Domain policy for validating file size limits."""
+
+    def __init__(self, max_size_bytes: int):
+        self.max_size_bytes = max_size_bytes
+
+    def is_valid(self, filepath: Path) -> bool:
+        return filepath.stat().st_size < self.max_size_bytes
+
+    def ensure_within_limit(self, filepath: Path) -> None:
+        if self.is_valid(filepath):
+            return
+        size = filepath.stat().st_size
+        msg = (
+            f"File {filepath} is too large ({size} bytes, "
+            f"max {self.max_size_bytes} bytes)"
+        )
+        raise ValueError(msg)
+
+
+class FileReader:
+    """Infrastructure adapter for reading text files safely."""
+
+    def read(self, filepath: Path) -> str:
+        # Replace invalid UTF-8 bytes to keep payload generation resilient.
+        return filepath.read_text(encoding="utf-8", errors="replace")
+
+
+class PayloadAssembler:
+    """Build payload objects from metadata + content."""
+
+    def assemble(self, meta: FileMeta, content: str) -> FilePayload:
+        return FilePayload(meta=meta, content=content)

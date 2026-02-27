@@ -1,7 +1,13 @@
+from pathlib import Path
+
 import pytest
 
+from config_inspector.models import FileMeta
 from config_inspector.services import FileContentService
 from config_inspector.services import FileMetadataService
+from config_inspector.services import FileReader
+from config_inspector.services import FileSizePolicy
+from config_inspector.services import PayloadAssembler
 
 
 class DummySizeFormatter:
@@ -94,3 +100,55 @@ def test_file_content_service_no_key(tmp_path):
     assert payload["lang"] == "text"
     assert isinstance(payload["modified"], str)
     assert payload["content"] == "hello world"
+
+
+def test_file_content_service_replaces_invalid_utf8(tmp_path):
+    file = tmp_path / "bad_utf8.txt"
+    file.write_bytes(b"ok-\xff-end")
+
+    meta_service = FileMetadataService(
+        size_formatter=DummySizeFormatter(), datetime_formatter=DummyDateTimeFormatter()
+    )
+    content_service = FileContentService(meta_service, max_size_bytes=100)
+
+    payload = content_service.get_payload(file, key=None)
+    assert payload["content"] == "ok-\ufffd-end"
+
+
+def test_file_size_policy_raises_with_current_error_contract(tmp_path):
+    file = tmp_path / "big.txt"
+    file.write_text("x" * 10)
+    policy = FileSizePolicy(max_size_bytes=5)
+
+    with pytest.raises(
+        ValueError,
+        match=rf"^File {file} is too large \(10 bytes, max 5 bytes\)$",
+    ):
+        policy.ensure_within_limit(file)
+
+
+def test_file_reader_decode_replacement(tmp_path):
+    file = tmp_path / "binary.bin"
+    file.write_bytes(b"a\xffb")
+
+    assert FileReader().read(file) == "a\ufffdb"
+
+
+def test_payload_assembler_returns_file_payload():
+    assembler = PayloadAssembler()
+    dummy_path = Path("dummy.txt")
+
+    payload = assembler.assemble(
+        FileMeta(
+            label="l",
+            filepath=dummy_path,
+            name="dummy.txt",
+            ext=".txt",
+            size="1 bytes",
+            lang="text",
+            modified="2024-01-01 00:00:00",
+        ),
+        "content",
+    )
+    assert payload.meta.name == "dummy.txt"
+    assert payload.content == "content"
