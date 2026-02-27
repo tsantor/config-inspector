@@ -76,7 +76,7 @@ class FileContentService:
         """Check if file size is within limits."""
         return self.size_policy.is_valid(filepath)
 
-    def get_payload(self, filepath: Path, key: str | None, label: str | None = None) -> dict:
+    def get_payload(self, filepath: Path, key: str, label: str | None = None) -> dict:
         """Get file contents as payload with metadata."""
         if not filepath.is_file():
             return {}
