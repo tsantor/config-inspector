@@ -1,8 +1,8 @@
 from pathlib import Path
 
-import pytest
-
 from config_inspector.registry import FileRegistry
+
+EXPECTED_FILE_COUNT = 2
 
 
 class DummyMeta:
@@ -29,7 +29,7 @@ def test_register_and_get_all_metadata(tmp_path):
     registry.register(file2)
 
     metas = registry.get_all_metadata()
-    assert len(metas) == 2
+    assert len(metas) == EXPECTED_FILE_COUNT
     assert metas[0].path == str(file1)
     assert metas[0].label == "A"
     assert metas[1].path == str(file2)
@@ -83,7 +83,6 @@ def test_list_files(tmp_path):
     registry.register(file2)
 
     files = registry.list_files()
-    # print(files)
-    assert len(files) == 2
+    assert len(files) == EXPECTED_FILE_COUNT
     assert files[0] == (Path(file1), "A")
     assert files[1] == (Path(file2), None)

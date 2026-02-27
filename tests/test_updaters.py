@@ -10,6 +10,8 @@ from config_inspector.updaters import PlainTextUpdater
 from config_inspector.updaters import TomlConfigUpdater
 from config_inspector.updaters import updater_factory
 
+EXPECTED_MERGED_VALUE = 2
+
 
 def test_ini_config_updater_valid(tmp_path):
     updater = IniConfigUpdater()
@@ -34,7 +36,7 @@ def test_toml_config_updater_valid(tmp_path):
     updater.update(toml_file, {"b": 2})
     data = toml.loads(toml_file.read_text())
     assert data["a"] == 1
-    assert data["b"] == 2
+    assert data["b"] == EXPECTED_MERGED_VALUE
 
 
 def test_toml_config_updater_invalid(tmp_path):
@@ -52,7 +54,7 @@ def test_json_config_updater_valid(tmp_path):
     updater.update(json_file, {"b": 2})
     data = json.loads(json_file.read_text())
     assert data["a"] == 1
-    assert data["b"] == 2
+    assert data["b"] == EXPECTED_MERGED_VALUE
 
 
 def test_json_config_updater_invalid(tmp_path):

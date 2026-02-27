@@ -9,6 +9,10 @@ from pathlib import Path
 
 import toml
 
+from config_inspector.domain import FACTORY_UPDATER_POLICY
+from config_inspector.domain import UpdaterKind
+from config_inspector.domain import resolve_updater_kind
+
 logger = logging.getLogger(__name__)
 
 
@@ -142,15 +146,15 @@ def updater_factory(file_extension: str) -> ConfigUpdater:
     Raises:
         ValueError: If no suitable updater is found
     """
-    ext = file_extension.lower()
-    if ext == ".ini":
+    kind = resolve_updater_kind(
+        file_extension,
+        FACTORY_UPDATER_POLICY,
+        default=UpdaterKind.PLAIN_TEXT,
+    )
+    if kind is UpdaterKind.INI:
         return IniConfigUpdater()
-    if ext == ".toml":
+    if kind is UpdaterKind.TOML:
         return TomlConfigUpdater()
-    if ext == ".json":
+    if kind is UpdaterKind.JSON:
         return JsonConfigUpdater()
-    if ext in {".txt", ".sh", ".bat"}:
-        return PlainTextUpdater()
-
-    # logger.warning("No updater available for extension: %s", file_extension)
     return PlainTextUpdater()

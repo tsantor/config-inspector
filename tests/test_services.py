@@ -61,7 +61,7 @@ def test_file_content_service_too_large(tmp_path):
     )
     content_service = FileContentService(meta_service, max_size_bytes=100)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r"is too large"):
         content_service.get_payload(file, key="file")
 
 

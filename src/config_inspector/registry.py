@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from config_inspector.services import FileMeta
+from config_inspector.models import FileMeta
 from config_inspector.services import FileMetadataService
 
 
