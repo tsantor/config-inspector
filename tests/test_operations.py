@@ -3,6 +3,7 @@ import tarfile
 import zipfile
 
 import pytest
+import requests
 
 from config_inspector.operations import ArchiveExtractor
 from config_inspector.operations import FileDownloader
@@ -17,6 +18,15 @@ class DummyResponse:
         if self.status_code != 200:  # noqa: PLR2004
             msg = "HTTP error"
             raise Exception(msg)  # noqa: TRY002
+
+
+class FailingResponse:
+    def __init__(self):
+        self.raw = io.BytesIO(b"")
+
+    def raise_for_status(self):
+        msg = "boom"
+        raise requests.HTTPError(msg)
 
 
 @pytest.fixture
@@ -52,6 +62,19 @@ def test_file_downloader_download_overwrite(tmp_path, monkeypatch_requests_get):
     assert result.read_bytes() == content
 
 
+def test_file_downloader_download_http_error(tmp_path, monkeypatch):
+    def fake_get(url, stream=True, timeout=10):
+        return FailingResponse()
+
+    monkeypatch.setattr("requests.get", fake_get)
+    downloader = FileDownloader()
+
+    with pytest.raises(requests.HTTPError, match="boom"):
+        downloader.download("http://example.com/test.txt", tmp_path)
+
+    assert not (tmp_path / "test.txt").exists()
+
+
 def test_archive_extractor_extract_zip(tmp_path):
     # Create a zip file
     zip_path = tmp_path / "test.zip"
@@ -81,3 +104,23 @@ def test_archive_extractor_extract_tar_gz(tmp_path):
     extracted_file = extract_dir / file_inside
     assert extracted_file.exists()
     assert extracted_file.read_bytes() == file_content
+
+
+def test_archive_extractor_invalid_zip_raises(tmp_path):
+    zip_path = tmp_path / "invalid.zip"
+    zip_path.write_text("not a zip")
+    extract_dir = tmp_path / "unzipped"
+    extractor = ArchiveExtractor()
+
+    with pytest.raises(zipfile.BadZipFile):
+        extractor.extract_zip(zip_path, extract_dir)
+
+
+def test_archive_extractor_invalid_tar_raises(tmp_path):
+    tar_path = tmp_path / "invalid.tar.gz"
+    tar_path.write_text("not a tar")
+    extract_dir = tmp_path / "untarred"
+    extractor = ArchiveExtractor()
+
+    with pytest.raises(tarfile.TarError):
+        extractor.extract_tar_gz(tar_path, extract_dir)
