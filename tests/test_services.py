@@ -115,6 +115,17 @@ def test_file_content_service_replaces_invalid_utf8(tmp_path):
     assert payload["content"] == "ok-\ufffd-end"
 
 
+def test_file_content_service_is_valid_size_delegates_to_policy(tmp_path):
+    file = tmp_path / "small.txt"
+    file.write_text("abc")
+    meta_service = FileMetadataService(
+        size_formatter=DummySizeFormatter(), datetime_formatter=DummyDateTimeFormatter()
+    )
+
+    assert FileContentService(meta_service, max_size_bytes=10).is_valid_size(file)
+    assert not FileContentService(meta_service, max_size_bytes=2).is_valid_size(file)
+
+
 def test_file_size_policy_raises_with_current_error_contract(tmp_path):
     file = tmp_path / "big.txt"
     file.write_text("x" * 10)
