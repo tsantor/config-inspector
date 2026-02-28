@@ -13,6 +13,11 @@ Config Inspector is a Python package designed to help you manage and interact wi
 
 This package is useful for applications that need to manage, validate, or automate configuration and content updates across a variety of file formats.
 
+Primary APIs:
+- `FileRegistry` for tracking files and collecting metadata
+- `FileMetadataService` and `FileContentService` for metadata + content payloads
+- `updater_factory` and updater classes (e.g., `PlainTextUpdater`) for config writes
+
 ## Installation
 
 ```bash
@@ -38,7 +43,7 @@ make open_coverage
 
 ## Issues
 
-If you experience any issues, please create an [issue](https://bitbucket.org/tsantor/config-inspector/issues) on Bitbucket.
+If you experience any issues, please create an [issue](https://bitbucket.org/xstudios/config-inspector/issues) on Bitbucket.
 
 ## Example Usage
 
