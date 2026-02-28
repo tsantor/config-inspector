@@ -27,4 +27,17 @@ jobs:
         run: uv run pytest -q --cov=config_inspector --cov-report=term --cov-fail-under=100
 
       - name: Run lint
-        run: uv run ruff check src tests
+        run: uv run ruff check src tests scripts
+
+      - name: Build package artifacts
+        run: uv run python -m build --sdist --wheel
+
+      - name: Verify package artifacts
+        run: uv run python scripts/verify_dist_artifacts.py
+
+      - name: Smoke test wheel install
+        run: |
+          python -m venv .pkg-smoke
+          .pkg-smoke/bin/pip install --upgrade pip
+          .pkg-smoke/bin/pip install dist/*.whl
+          .pkg-smoke/bin/python -c "import config_inspector; assert config_inspector.__version__"
