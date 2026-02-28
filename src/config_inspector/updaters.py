@@ -21,34 +21,13 @@ class ConfigUpdater(ABC):
 
     @abstractmethod
     def update(self, filepath: Path, content) -> None:
-        """
-        Update config file with validation.
-
-        Args:
-            filepath: Path to the config file
-            content: New content (type varies by implementation)
-
-        Raises:
-            Various exceptions depending on format parsing errors
-        """
+        """Update the configuration file with new content."""
 
 
 class IniConfigUpdater(ConfigUpdater):
     """Updates INI configuration files with validation."""
 
     def update(self, filepath: Path, content: str) -> None:
-        """
-        Update INI config file.
-
-        Args:
-            filepath: Path to INI file
-            content: INI content as string
-
-        Raises:
-            configparser.MissingSectionHeaderError: If INI is invalid
-        """
-        logger.info("Updating INI config: %s", filepath)
-
         # Validate by parsing
         config = configparser.ConfigParser()
         try:
@@ -64,18 +43,7 @@ class TomlConfigUpdater(ConfigUpdater):
     """Updates TOML configuration files with merging."""
 
     def update(self, filepath: Path, content: dict) -> None:
-        """
-        Update TOML config file, merging with existing content.
-
-        Args:
-            filepath: Path to TOML file
-            content: Dictionary of values to merge
-
-        Raises:
-            toml.TomlDecodeError: If existing TOML is invalid
-        """
-        logger.info("Updating TOML config: %s", filepath)
-
+        """Update TOML config file, merging with existing content."""
         # Load existing config
         try:
             existing = toml.loads(filepath.read_text(encoding="utf8"))
@@ -92,18 +60,7 @@ class JsonConfigUpdater(ConfigUpdater):
     """Updates JSON configuration files with merging."""
 
     def update(self, filepath: Path, content: dict) -> None:
-        """
-        Update JSON config file, merging with existing content.
-
-        Args:
-            filepath: Path to JSON file
-            content: Dictionary of values to merge
-
-        Raises:
-            json.JSONDecodeError: If existing JSON is invalid
-        """
-        logger.info("Updating JSON config: %s", filepath)
-
+        """Update JSON config file, merging with existing content."""
         # Load existing config
         try:
             existing = json.loads(filepath.read_text(encoding="utf8"))
@@ -122,30 +79,12 @@ class PlainTextUpdater(ConfigUpdater):
     """Updates plain text files without validation."""
 
     def update(self, filepath: Path, content: str) -> None:
-        """
-        Update plain text file (e.g., .bat, .sh, .txt).
-
-        Args:
-            filepath: Path to file
-            content: New content as string
-        """
-        logger.info("Updating file: %s", filepath)
+        """Update plain text file (e.g., .bat, .sh, .txt)."""
         filepath.write_text(content, encoding="utf8", errors="replace")
 
 
 def updater_factory(file_extension: str) -> ConfigUpdater:
-    """
-    Factory function to get appropriate ConfigUpdater based on file extension.
-
-    Args:
-        file_extension: File extension (e.g., '.ini', '.toml', '.json', '.txt')
-
-    Returns:
-        Instance of ConfigUpdater
-
-    Raises:
-        ValueError: If no suitable updater is found
-    """
+    """Factory function to get appropriate ConfigUpdater based on file extension."""
     kind = resolve_updater_kind(
         file_extension,
         FACTORY_UPDATER_POLICY,
