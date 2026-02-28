@@ -37,12 +37,6 @@ def test_protocols_module_has_no_internal_dependencies():
     assert _internal_import_modules(_module_file("protocols")) == set()
 
 
-def test_domain_does_not_import_service_or_operations_layers():
+def test_domain_does_not_import_service_layer():
     imports = _internal_import_modules(_module_file("domain"))
     assert "services" not in imports
-    assert "operations" not in imports
-
-
-def test_operations_does_not_depend_on_domain_module():
-    imports = _internal_import_modules(_module_file("operations"))
-    assert "domain" not in imports

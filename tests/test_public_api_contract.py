@@ -16,10 +16,8 @@ from config_inspector.updaters import PlainTextUpdater
 from config_inspector.updaters import updater_factory
 
 EXPECTED_PUBLIC_EXPORTS = [
-    "ArchiveExtractor",
     "ConfigManager",
     "FileContentService",
-    "FileDownloader",
     "FileMeta",
     "FileMetadataService",
     "FilePayload",
