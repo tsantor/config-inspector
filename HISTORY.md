@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 0.1.5 (2026-02-28)
+- CHANGED: Internal architecture refactoring toward clearer DDD/SRP boundaries while preserving public consumer imports and method signatures.
+- ADDED: Contract tests for public exports/signatures and architecture boundary checks.
+- ADDED: CI gates for 100% coverage, package artifact verification, and wheel smoke installation.
+
 ## 0.1.4 (2025-12-04)
 - ADDED: tox and 100% test coverage
 - ADDED: `updater_factory` to get the correspinding file updater by looking at the file extension.
