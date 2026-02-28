@@ -9,20 +9,6 @@ class UpdaterKind(str, Enum):
     TOML = "toml"
     PLAIN_TEXT = "plain_text"
 
-
-MANAGER_UPDATER_POLICY: dict[str, UpdaterKind] = {
-    ".ini": UpdaterKind.INI,
-    ".cfg": UpdaterKind.INI,
-    # Keep TOML as plain text in manager to preserve comments.
-    ".toml": UpdaterKind.PLAIN_TEXT,
-    ".json": UpdaterKind.JSON,
-    ".bat": UpdaterKind.PLAIN_TEXT,
-    ".ps1": UpdaterKind.PLAIN_TEXT,
-    ".cmd": UpdaterKind.PLAIN_TEXT,
-    ".sh": UpdaterKind.PLAIN_TEXT,
-    ".js": UpdaterKind.PLAIN_TEXT,
-}
-
 FACTORY_UPDATER_POLICY: dict[str, UpdaterKind] = {
     ".ini": UpdaterKind.INI,
     ".toml": UpdaterKind.TOML,

@@ -9,7 +9,6 @@ Config Inspector is a Python package designed to help you manage and interact wi
 - **Register files** for tracking and easily gather their metadata (such as size, modification time, and type).
 - **Read and write files** with built-in format validation for common configuration formats like INI, TOML, and JSON.
 - **Update configuration files** safely, merging new content with existing data where appropriate.
-- **Download and extract files** from remote sources, supporting ZIP and tar.gz archives.
 - **Extend functionality** by registering custom file updaters for new file types.
 
 This package is useful for applications that need to manage, validate, or automate configuration and content updates across a variety of file formats.
@@ -45,9 +44,9 @@ If you experience any issues, please create an [issue](https://bitbucket.org/tsa
 
 ```python
 from pathlib import Path
-from config_inspector.manager import ConfigManager
 from config_inspector.registry import FileRegistry
 from config_inspector.services import FileMetadataService
+from config_inspector.updaters import updater_factory
 
 class SizeFormatter:
     def format(self, size_bytes: int) -> str:
@@ -57,8 +56,6 @@ class DateTimeFormatter:
     def format(self, dt) -> str:
         # return dt.isoformat()
         return dt.strftime("%a, %b %d, %Y %-I:%M %p")
-
-manager = ConfigManager()
 
 config_files = [
     Path("settings.json"),
@@ -105,6 +102,6 @@ payload = filecontent_service.get_payload(Path("settings.json"), key="config")
 content = json.loads(payload['config']['content'])
 content['foo'] = 'bar'
 
-# Create/update various config files
-manager.update(Path("settings.json"), content)
+# Update an existing config file
+updater_factory(".json").update(Path("settings.json"), content)
 ```

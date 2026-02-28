@@ -1,19 +1,8 @@
-from config_inspector.manager import ConfigManager
 from config_inspector.updaters import IniConfigUpdater
 from config_inspector.updaters import JsonConfigUpdater
 from config_inspector.updaters import PlainTextUpdater
 from config_inspector.updaters import TomlConfigUpdater
 from config_inspector.updaters import updater_factory
-
-
-def test_manager_extension_policy_characterization():
-    manager = ConfigManager()
-
-    assert isinstance(manager.updaters[".ini"], IniConfigUpdater)
-    assert isinstance(manager.updaters[".cfg"], IniConfigUpdater)
-    assert isinstance(manager.updaters[".json"], JsonConfigUpdater)
-    # Current behavior keeps TOML as plain text to preserve comments.
-    assert isinstance(manager.updaters[".toml"], PlainTextUpdater)
 
 
 def test_factory_extension_policy_characterization():
