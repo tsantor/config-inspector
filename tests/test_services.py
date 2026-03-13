@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -130,10 +131,11 @@ def test_file_size_policy_raises_with_current_error_contract(tmp_path):
     file = tmp_path / "big.txt"
     file.write_text("x" * 10)
     policy = FileSizePolicy(max_size_bytes=5)
+    escaped_path = re.escape(str(file))
 
     with pytest.raises(
         ValueError,
-        match=rf"^File {file} is too large \(10 bytes, max 5 bytes\)$",
+        match=rf"^File {escaped_path} is too large \(10 bytes, max 5 bytes\)$",
     ):
         policy.ensure_within_limit(file)
 
