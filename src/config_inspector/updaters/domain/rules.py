@@ -1,11 +1,11 @@
 """Domain rules for selecting config updater strategies by extension."""
 
-from enum import Enum
+from enum import StrEnum
 
 from config_inspector.updaters.domain.exceptions import UpdaterResolutionError
 
 
-class UpdaterKind(str, Enum):
+class UpdaterKind(StrEnum):
     INI = "ini"
     JSON = "json"
     TOML = "toml"

@@ -117,6 +117,11 @@ uv-install-dev:
 uv-lock:
     uv lock
 
+# Upgrade dependencies and update lock file
+[group('uv')]
+uv-lock-upgrade:
+    uv lock --upgrade
+
 # Check if lock file is up to date
 [group('uv')]
 uv-lock-check:
