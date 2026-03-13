@@ -60,3 +60,14 @@ def test_protocols_module_has_no_internal_dependencies():
 def test_updaters_domain_exceptions_has_no_internal_dependencies():
     imports = _internal_import_paths(SRC_ROOT / "updaters" / "domain" / "exceptions.py")
     assert imports == set()
+
+
+def test_registry_domain_entities_has_no_internal_dependencies():
+    imports = _internal_import_paths(SRC_ROOT / "registry" / "domain" / "entities.py")
+    assert imports == set()
+
+
+def test_registry_application_service_has_no_infrastructure_dependency():
+    imports = _internal_import_modules(SRC_ROOT / "registry" / "application" / "service.py")
+    assert "registry" in imports
+    assert "services" not in imports
