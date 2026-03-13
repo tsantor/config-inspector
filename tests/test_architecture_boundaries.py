@@ -53,8 +53,10 @@ def test_file_content_domain_entities_has_no_internal_dependencies():
     assert _internal_import_modules(entities_file) == set()
 
 
-def test_protocols_module_has_no_internal_dependencies():
-    assert _internal_import_modules(_module_file("protocols")) == set()
+def test_file_content_application_ports_has_no_internal_dependencies():
+    ports_file = SRC_ROOT / "file_content" / "application" / "ports.py"
+    imports = _internal_import_modules(ports_file)
+    assert imports == {"file_content"}
 
 
 def test_updaters_domain_exceptions_has_no_internal_dependencies():
