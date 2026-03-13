@@ -6,7 +6,9 @@ from config_inspector.file_content.application.service import FileMetadataServic
 from config_inspector.file_content.domain.entities import FileMeta
 from config_inspector.file_content.domain.entities import FilePayload
 from config_inspector.file_content.domain.rules import FileSizePolicy
-from config_inspector.file_content.infrastructure.factory import build_file_content_service
+from config_inspector.file_content.infrastructure.factory import (
+    build_file_content_service,
+)
 
 
 class FileContentService:
@@ -30,9 +32,9 @@ class FileContentService:
 
 
 __all__ = [
+    "FileContentService",
     "FileMeta",
+    "FileMetadataService",
     "FilePayload",
     "FileSizePolicy",
-    "FileMetadataService",
-    "FileContentService",
 ]

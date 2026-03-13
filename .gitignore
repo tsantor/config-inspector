@@ -30,6 +30,9 @@ db.sqlite3
 .tox/
 htmlcov/
 
+# Temporary files
+.tmp/
+
 # Project Specific
 node_modules/
 .pkg-smoke

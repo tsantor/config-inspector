@@ -65,19 +65,30 @@ env-remove:
 
 # Recreate environment from scratch
 [group('environment')]
-env-recreate: env-remove env pip-install-editable pip-install-dev
+env-recreate: env-remove env pip-install-editable
 
 # -----------------------------------------------------------------------------
 # Pip
 # -----------------------------------------------------------------------------
 
 # Install in editable mode
-[group('pip')]
+[group('uv')]
 pip-install-editable:
+    uv sync --all-groups
     uv pip install -e .
 
+# Add dev dependencies
+[group('uv')]
+uv-add-dev-dependencies:
+    uv add twine wheel build setuptools ruff pipdeptree pre-commit --group dev
+
+# Add test dependencies
+[group('uv')]
+uv-add-test-dependencies:
+    uv add pytest pytest-cov pytest-mock pytest-asyncio coverage --group test
+
 # Run pip list
-[group('pip')]
+[group('uv')]
 pip-list:
     uv pip list
 
@@ -87,29 +98,29 @@ pip-tree:
     uv pip tree
 
 # Run pipdeptree
-[group('pip')]
+[group('uv')]
 pipdeptree:
     uv run pipdeptree
 
+# Sync dependencies from lock file
+[group('uv')]
+uv-sync:
+    uv sync
+
 # Sync dependencies [production, dev, test]
-[group('pip')]
-pip-install-dev:
+[group('uv')]
+uv-install-dev:
     uv sync --no-default-groups --group test --group dev
 
 # Match lock file to current dependencies in pyproject.toml
-[group('pip')]
+[group('uv')]
 uv-lock:
     uv lock
 
 # Check if lock file is up to date
-[group('pip')]
+[group('uv')]
 uv-lock-check:
     uv lock --check
-
-# Sync dependencies from lock file
-[group('pip')]
-uv-sync:
-    uv sync
 
 # -----------------------------------------------------------------------------
 # Testing
@@ -251,9 +262,9 @@ clean-all: clean clean-tests
 # Show directory tree
 [group('misc')]
 tree:
-    tree -I 'dist|htmlcov|node_modules|__pycache__|*.egg-info|utility-scripts|SCRATCH.md'
+    tree src -I 'node_modules|__pycache__|*.egg-info'
 
-# -----------------------------------------------------------------------------
+# ----------------------------------------------------------------------------
 # Deploy
 # -----------------------------------------------------------------------------
 
@@ -269,7 +280,10 @@ wheel-smoke: dist
 
 # Run full release quality gates
 [group('deploy')]
-release-check: ruff-check api-check pytest-cov-gate wheel-smoke
+release-check: ruff-check api-check pytest-cov-gate dist
+    uv run python scripts/verify_dist_artifacts.py
+    uv run python scripts/wheel_smoke_test.py --dist-dir dist --venv-dir .tmp/release-wheel-smoke
+    uv run twine check dist/*
 
 # Upload package to pypi test
 [group('deploy')]
@@ -320,15 +334,7 @@ rsync-to-pi:
         --exclude='.vscode' --exclude='node_modules' --exclude='dist' \
         --exclude='*.egg-info' --exclude=".tmp"
 
-# Add dev dependencies
-[group('project')]
-uv-add-dev-dependencies:
-    uv add twine wheel build setuptools ruff pipdeptree pre-commit --group dev
 
-# Add test dependencies
-[group('project')]
-uv-add-test-dependencies:
-    uv add pytest pytest-cov pytest-mock pytest-asyncio coverage --group test
 
 # Install basic dependencies
 [group('project')]
