@@ -4,19 +4,20 @@
 
 ## Overview
 
-Config Inspector is a Python package designed to help you manage and interact with text-based config files in a robust and extensible way. It allows you to:
+Config Inspector is a Python package for working with text-based config and script files.
 
-- **Register files** for tracking and easily gather their metadata (such as size, modification time, and type).
-- **Read and write files** with built-in format validation for common configuration formats like INI, TOML, and JSON.
-- **Update configuration files** safely, merging new content with existing data where appropriate.
-- **Extend functionality** by registering custom file updaters for new file types.
+It supports:
 
-This package is useful for applications that need to manage, validate, or automate configuration and content updates across a variety of file formats.
+- file registration + metadata collection
+- file content payload generation with size limits
+- update strategies for INI, TOML, JSON, and plain text files
 
-Primary APIs:
-- `FileRegistry` for tracking files and collecting metadata
-- `FileMetadataService` and `FileContentService` for metadata + content payloads
-- `updater_factory` and updater classes (e.g., `PlainTextUpdater`) for config writes
+Primary public APIs:
+
+- `FileRegistry`
+- `FileMetadataService`
+- `FileContentService`
+- `updater_factory` (plus updater classes)
 
 ## Installation
 
@@ -24,89 +25,123 @@ Primary APIs:
 uv pip install config-inspector
 ```
 
-## Development
-
-To get a list of all commands with descriptions simply run `make`.
-
-```bash
-make env
-make pip_install_editable
-```
-
-## Testing
-
-```bash
-make pytest
-make coverage
-make open_coverage
-```
-
-## Issues
-
-If you experience any issues, please create an [issue](https://bitbucket.org/xstudios/config-inspector/issues) on Bitbucket.
-
-## Example Usage
+## Quick Start
 
 ```python
 from pathlib import Path
-from config_inspector.registry import FileRegistry
-from config_inspector.services import FileMetadataService
-from config_inspector.updaters import updater_factory
+import json
+
+from config_inspector import FileContentService
+from config_inspector import FileMetadataService
+from config_inspector import FileRegistry
+from config_inspector import updater_factory
+
 
 class SizeFormatter:
     def format(self, size_bytes: int) -> str:
         return f"{size_bytes} bytes"
 
+
 class DateTimeFormatter:
     def format(self, dt) -> str:
-        # return dt.isoformat()
-        return dt.strftime("%a, %b %d, %Y %-I:%M %p")
+        return dt.strftime("%Y-%m-%d %H:%M:%S")
 
-config_files = [
-    Path("settings.json"),
-    Path("settings.toml"),
-    Path("settings.ini"),
-    Path("settings.cfg"),
-    Path("script.bat"),
-    Path("script.sh"),
-    Path("script.cmd")
-]
 
-log_files = [
-    Path("log.txt"),
-    Path("log.log"),
-]
+metadata_service = FileMetadataService(
+    size_formatter=SizeFormatter(),
+    datetime_formatter=DateTimeFormatter(),
+)
 
-# Register and get metadata for all files
-metadata_service = FileMetadataService(size_formatter=SizeFormatter(), datetime_formatter=DateTimeFormatter())
-config_registry = FileRegistry(metadata_service)
-log_registry = FileRegistry(metadata_service)
+registry = FileRegistry(metadata_service)
+registry.register(Path("settings.json"), label="app-config")
 
-for fname in config_files:
-    config_registry.register(Path(fname))
-
-for fname in log_files:
-    log_registry.register(Path(fname))
-
-metadata = config_registry.get_all_metadata()
-for meta in metadata:
+for meta in registry.get_all_metadata():
     print(meta)
 
-metadata = log_registry.get_all_metadata()
-for meta in metadata:
-    print(meta)
+content_service = FileContentService(metadata_service, max_size_bytes=50_000)
+payload = content_service.get_payload(Path("settings.json"), key="config")
 
-# Load/Update a Config file
-from config_inspector.services import FileContentService
-import json
-
-filecontent_service = FileContentService(metadata_service, max_size_bytes=50_000)
-payload = filecontent_service.get_payload(Path("settings.json"), key="config")
-
-# Inject a new key
-content = json.loads(payload['config']['content'])
-content['foo'] = 'bar'
-
-# Update an existing config file
+content = json.loads(payload["config"]["content"])
+content["feature_flag"] = True
 updater_factory(".json").update(Path("settings.json"), content)
 ```
+
+## Development
+
+List available commands:
+
+```bash
+just --list
+```
+
+Environment setup:
+
+```bash
+just env
+just pip-install-editable
+```
+
+## Testing and Quality Gates
+
+Common local checks:
+
+```bash
+just check
+just ci
+```
+
+Targeted commands:
+
+```bash
+just pytest
+just coverage
+just open-coverage
+just ruff-check
+just api-check
+```
+
+## Versioning and Release
+
+Version helpers:
+
+```bash
+just version-show
+just version-bump-patch
+just version-bump-minor
+just version-bump-major
+just version-verify
+```
+
+Tag helpers:
+
+```bash
+just version-tag-dryrun
+just version-tag
+just version-tag-push
+```
+
+Build and publish helpers:
+
+```bash
+just dist
+just wheel-smoke
+just twine-check
+just twine-upload-test
+just twine-upload
+```
+
+## CI
+
+Bitbucket Pipelines is the CI source of truth for this repository.
+
+Main CI command path is:
+
+```bash
+just ci
+```
+
+## Issues
+
+If you experience issues, open one on Bitbucket:
+
+- https://bitbucket.org/xstudios/config-inspector/issues
