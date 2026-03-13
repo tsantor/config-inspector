@@ -1,0 +1,15 @@
+{
+  "modules": {
+    "config_inspector": [
+      "FileContentService",
+      "FileMetadataService",
+      "FileRegistry",
+      "IniConfigUpdater",
+      "JsonConfigUpdater",
+      "PlainTextUpdater",
+      "TomlConfigUpdater",
+      "updater_factory"
+    ]
+  },
+  "schema_version": 2
+}
