@@ -35,17 +35,17 @@ def badge_color(percent: int) -> str:
     return "red"
 
 
-def parse_coverage_percent(coverage_json: Path) -> int:
+def parse_coverage_percent(coverage_json: Path) -> float:
     data = json.loads(coverage_json.read_text(encoding="utf-8"))
     total = data.get("totals", {})
     percent_value = total.get("percent_covered")
     if not isinstance(percent_value, int | float):
         msg = f"Could not read totals.percent_covered from {coverage_json}"
         raise TypeError(msg)
-    return round(percent_value)
+    return round(percent_value, 2)
 
 
-def render_badge(percent: int) -> str:
+def render_badge(percent: float) -> str:
     color = badge_color(percent)
     return f"![Coverage](https://img.shields.io/badge/coverage-{percent}%25-{color})"
 

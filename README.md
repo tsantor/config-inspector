@@ -1,6 +1,6 @@
 # Config Inspector
 
-![Coverage](https://img.shields.io/badge/coverage-98%25-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-99.68%25-brightgreen)
 
 ## Overview
 
