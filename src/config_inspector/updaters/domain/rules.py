@@ -2,12 +2,15 @@
 
 from enum import Enum
 
+from config_inspector.updaters.domain.exceptions import UpdaterResolutionError
+
 
 class UpdaterKind(str, Enum):
     INI = "ini"
     JSON = "json"
     TOML = "toml"
     PLAIN_TEXT = "plain_text"
+
 
 FACTORY_UPDATER_POLICY: dict[str, UpdaterKind] = {
     ".ini": UpdaterKind.INI,
@@ -29,12 +32,7 @@ def resolve_updater_kind(
     policy: dict[str, UpdaterKind],
     default: UpdaterKind | None = None,
 ) -> UpdaterKind:
-    """
-    Resolve updater kind from policy.
-
-    Raises:
-        ValueError: When extension is missing and no default is provided.
-    """
+    """Resolve updater kind from policy or default."""
     ext = normalize_extension(file_extension)
     kind = policy.get(ext)
     if kind is not None:
@@ -42,4 +40,4 @@ def resolve_updater_kind(
     if default is not None:
         return default
     msg = f"No updater found for file type: {ext}"
-    raise ValueError(msg)
+    raise UpdaterResolutionError(msg)

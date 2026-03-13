@@ -1,9 +1,9 @@
 import pytest
 
-from config_inspector.domain import FACTORY_UPDATER_POLICY
-from config_inspector.domain import UpdaterKind
-from config_inspector.domain import normalize_extension
-from config_inspector.domain import resolve_updater_kind
+from config_inspector.updaters.domain.rules import FACTORY_UPDATER_POLICY
+from config_inspector.updaters.domain.rules import UpdaterKind
+from config_inspector.updaters.domain.rules import normalize_extension
+from config_inspector.updaters.domain.rules import resolve_updater_kind
 
 
 def test_normalize_extension_trims_and_lowercases():

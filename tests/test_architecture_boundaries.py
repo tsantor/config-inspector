@@ -25,8 +25,27 @@ def _internal_import_modules(filepath: Path) -> set[str]:
     return imports
 
 
-def test_domain_module_has_no_internal_dependencies():
-    assert _internal_import_modules(_module_file("domain")) == set()
+def _internal_import_paths(filepath: Path) -> set[str]:
+    """Collect fully-qualified internal imports from a Python file."""
+    tree = ast.parse(filepath.read_text(encoding="utf-8"))
+    imports: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.startswith("config_inspector."):
+                    imports.add(alias.name)
+        elif isinstance(node, ast.ImportFrom):
+            if node.module is None:
+                continue
+            if node.module.startswith("config_inspector."):
+                imports.add(node.module)
+    return imports
+
+
+def test_updaters_domain_rules_only_depend_on_updaters_domain():
+    rules_file = SRC_ROOT / "updaters" / "domain" / "rules.py"
+    imports = _internal_import_paths(rules_file)
+    assert imports == {"config_inspector.updaters.domain.exceptions"}
 
 
 def test_models_module_has_no_internal_dependencies():
@@ -37,6 +56,6 @@ def test_protocols_module_has_no_internal_dependencies():
     assert _internal_import_modules(_module_file("protocols")) == set()
 
 
-def test_domain_does_not_import_service_layer():
-    imports = _internal_import_modules(_module_file("domain"))
-    assert "services" not in imports
+def test_updaters_domain_exceptions_has_no_internal_dependencies():
+    imports = _internal_import_paths(SRC_ROOT / "updaters" / "domain" / "exceptions.py")
+    assert imports == set()
