@@ -11,6 +11,7 @@ package_name := "config_inspector"
 # wheel_name := `ls dist/*.whl 2>/dev/null | head -n 1 | xargs -n 1 basename`
 # package_url := "https://" + s3_bucket + ".s3.amazonaws.com/" + wheel_name
 
+# DO NOT EDIT BELOW THIS LINE - auto-generated from template
 # -----------------------------------------------------------------------------
 # Default - list all recipes
 # -----------------------------------------------------------------------------
@@ -19,6 +20,63 @@ package_name := "config_inspector"
 [group('help')]
 default:
     @just --list
+
+# -----------------------------------------------------------------------------
+# Versioning
+# -----------------------------------------------------------------------------
+
+# Show current package version
+[group('versioning')]
+version-show:
+    @uv run python -c "import {{package_name}} as pkg; print(pkg.__version__)"
+
+# Set explicit version (strict SemVer: X.Y.Z)
+[group('versioning')]
+version-set new_version:
+    @uv run python -c "import pathlib, re, sys; v='{{new_version}}'; p=pathlib.Path('src/{{package_name}}/__init__.py'); t=p.read_text(encoding='utf-8'); assert re.fullmatch(r'\\d+\\.\\d+\\.\\d+', v), f'Invalid version: {v}. Use X.Y.Z'; n,c=re.subn(r'__version__\\s*=\\s*\"[^\"]+\"', f'__version__ = \"{v}\"', t, count=1); assert c==1, 'Could not update __version__'; p.write_text(n, encoding='utf-8'); print(v)"
+
+# Bump patch version (X.Y.Z -> X.Y.Z+1)
+[group('versioning')]
+version-bump-patch:
+    @v=$$(uv run python -c "import re, pathlib; t=pathlib.Path('src/{{package_name}}/__init__.py').read_text(encoding='utf-8'); m=re.search(r'__version__\\s*=\\s*\"([0-9]+)\\.([0-9]+)\\.([0-9]+)\"', t); assert m, 'Current __version__ is not strict X.Y.Z'; print(f'{m.group(1)}.{m.group(2)}.{int(m.group(3))+1}')"); just version-set "$$v"
+
+# Bump minor version (X.Y.Z -> X.Y+1.0)
+[group('versioning')]
+version-bump-minor:
+    @v=$$(uv run python -c "import re, pathlib; t=pathlib.Path('src/{{package_name}}/__init__.py').read_text(encoding='utf-8'); m=re.search(r'__version__\\s*=\\s*\"([0-9]+)\\.([0-9]+)\\.([0-9]+)\"', t); assert m, 'Current __version__ is not strict X.Y.Z'; print(f'{m.group(1)}.{int(m.group(2))+1}.0')"); just version-set "$$v"
+
+# Bump major version (X.Y.Z -> X+1.0.0)
+[group('versioning')]
+version-bump-major:
+    @v=$$(uv run python -c "import re, pathlib; t=pathlib.Path('src/{{package_name}}/__init__.py').read_text(encoding='utf-8'); m=re.search(r'__version__\\s*=\\s*\"([0-9]+)\\.([0-9]+)\\.([0-9]+)\"', t); assert m, 'Current __version__ is not strict X.Y.Z'; print(f'{int(m.group(1))+1}.0.0')"); just version-set "$$v"
+
+# Validate a bumped version with full quality gates
+[group('versioning')]
+version-verify: ci
+
+# Print suggested git tag for current version
+[group('versioning')]
+version-tag-dryrun:
+    @uv run python -c "import {{package_name}} as pkg; print(f'v{pkg.__version__}')"
+
+# Create local annotated git tag for current version
+[group('versioning')]
+version-tag:
+    @test -z "$$(git status --porcelain)" || { echo "Working tree is not clean. Commit or stash changes before tagging."; exit 1; }
+    @tag=$$(just version-tag-dryrun); \
+    [[ "$$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$$ ]] || { echo "Invalid tag format: $$tag"; exit 1; }; \
+    git rev-parse "$$tag" >/dev/null 2>&1 && { echo "Tag already exists: $$tag"; exit 1; } || true; \
+    git tag -a "$$tag" -m "Release $$tag"; \
+    echo "Created tag $$tag"
+
+# Push current version tag to origin
+[group('versioning')]
+version-tag-push:
+    @test -z "$$(git status --porcelain)" || { echo "Working tree is not clean. Commit or stash changes before pushing tags."; exit 1; }
+    @tag=$$(just version-tag-dryrun); \
+    [[ "$$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$$ ]] || { echo "Invalid tag format: $$tag"; exit 1; }; \
+    git rev-parse "$$tag" >/dev/null 2>&1 || { echo "Tag does not exist locally: $$tag. Run 'just version-tag' first."; exit 1; }; \
+    git push origin "$$tag"
 
 # -----------------------------------------------------------------------------
 # Workflow
@@ -321,6 +379,7 @@ twine-fix:
 #         --exclude "*" --include "*.whl"
 #     echo "{{package_url}}"
 
+# DO NOT EDIT ABOVE THIS LINE - auto-generated from template
 # -----------------------------------------------------------------------------
 # Project Specific
 # -----------------------------------------------------------------------------
