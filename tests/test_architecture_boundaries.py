@@ -48,8 +48,9 @@ def test_updaters_domain_rules_only_depend_on_updaters_domain():
     assert imports == {"config_inspector.updaters.domain.exceptions"}
 
 
-def test_models_module_has_no_internal_dependencies():
-    assert _internal_import_modules(_module_file("models")) == set()
+def test_file_content_domain_entities_has_no_internal_dependencies():
+    entities_file = SRC_ROOT / "file_content" / "domain" / "entities.py"
+    assert _internal_import_modules(entities_file) == set()
 
 
 def test_protocols_module_has_no_internal_dependencies():

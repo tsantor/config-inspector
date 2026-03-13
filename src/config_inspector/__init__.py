@@ -1,8 +1,8 @@
 import logging
 
+from .file_content import FileContentService
+from .file_content import FileMetadataService
 from .registry import FileRegistry
-from .services import FileContentService
-from .services import FileMetadataService
 from .updaters import IniConfigUpdater
 from .updaters import JsonConfigUpdater
 from .updaters import PlainTextUpdater

@@ -1,4 +1,4 @@
-"""Data models for file operations."""
+"""Domain entities for file metadata and payload content."""
 
 from dataclasses import dataclass
 from pathlib import Path

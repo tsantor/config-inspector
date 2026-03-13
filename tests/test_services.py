@@ -2,12 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from config_inspector.models import FileMeta
-from config_inspector.services import FileContentService
-from config_inspector.services import FileMetadataService
-from config_inspector.services import FileReader
-from config_inspector.services import FileSizePolicy
-from config_inspector.services import PayloadAssembler
+from config_inspector.file_content import FileContentService
+from config_inspector.file_content import FileMetadataService
+from config_inspector.file_content.domain.entities import FileMeta
+from config_inspector.file_content.domain.rules import FileSizePolicy
+from config_inspector.file_content.infrastructure.mappers import PayloadAssembler
+from config_inspector.file_content.infrastructure.repository import FileReader
 
 
 class DummySizeFormatter:

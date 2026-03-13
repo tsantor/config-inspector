@@ -2,12 +2,12 @@ import inspect
 from pathlib import Path
 from types import NoneType
 
-from config_inspector.models import FileMeta
-from config_inspector.protocols import DateTimeFormatter
-from config_inspector.protocols import SizeFormatter
+from config_inspector.file_content import FileContentService
+from config_inspector.file_content import FileMetadataService
+from config_inspector.file_content.application.ports import DateTimeFormatter
+from config_inspector.file_content.application.ports import SizeFormatter
+from config_inspector.file_content.domain.entities import FileMeta
 from config_inspector.registry import FileRegistry
-from config_inspector.services import FileContentService
-from config_inspector.services import FileMetadataService
 from config_inspector.updaters import ConfigUpdater
 from config_inspector.updaters import PlainTextUpdater
 from config_inspector.updaters import updater_factory

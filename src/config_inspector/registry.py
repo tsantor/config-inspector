@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from config_inspector.models import FileMeta
-from config_inspector.services import FileMetadataService
+from config_inspector.file_content.application.service import FileMetadataService
+from config_inspector.file_content.domain.entities import FileMeta
 
 
 class FileRegistry:
