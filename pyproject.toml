@@ -1,7 +1,7 @@
 [project]
 name = "config-inspector"
 description = "Python package designed to help you manage and interact with text-based files in a robust and extensible way."
-version = "0.1.5"
+version = "0.1.6"
 dynamic = ["readme"]
 requires-python = ">=3.11"
 authors = [

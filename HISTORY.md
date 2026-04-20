@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 0.1.6 (2026-04-20)
+- CHANGED: Updated build/tooling stack in `pyproject.toml` (Hatch/hatchling-based build flow and aligned dev/test toolchain).
+- CHANGED: Versioning/release workflow now uses `pyproject.toml` as version source of truth.
+- FIXED: Cross-platform (Windows) regex handling in file-size policy tests by escaping dynamic path content.
+
 ## 0.1.5 (2026-03-13)
 - CHANGED: Refactored package internals into DDD-aligned subdomains (`updaters`, `file_content`, `registry`) while preserving top-level public imports and signatures.
 - CHANGED: Standardized application ports on `Protocol` for cleaner dependency boundaries.
