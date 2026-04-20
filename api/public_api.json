@@ -9,7 +9,20 @@
       "PlainTextUpdater",
       "TomlConfigUpdater",
       "updater_factory"
+    ],
+    "config_inspector.file_content": [
+      "FileContentService",
+      "FileMetadataService"
+    ],
+    "config_inspector.registry": [
+      "FileRegistry"
+    ],
+    "config_inspector.updaters": [
+      "IniConfigUpdater",
+      "JsonConfigUpdater",
+      "PlainTextUpdater",
+      "TomlConfigUpdater",
+      "updater_factory"
     ]
-  },
-  "schema_version": 2
+  }
 }
