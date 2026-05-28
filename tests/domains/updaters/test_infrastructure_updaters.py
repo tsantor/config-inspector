@@ -6,6 +6,7 @@ import toml
 
 from config_inspector.updaters.infrastructure.repository import IniConfigUpdater
 from config_inspector.updaters.infrastructure.repository import JsonConfigUpdater
+from config_inspector.updaters.infrastructure.repository import LogFileUpdater
 from config_inspector.updaters.infrastructure.repository import PlainTextUpdater
 from config_inspector.updaters.infrastructure.repository import TomlConfigUpdater
 
@@ -70,3 +71,19 @@ def test_plain_text_updater(tmp_path):
     content = "hello world"
     updater.update(txt_file, content)
     assert txt_file.read_text() == content
+
+
+def test_log_file_updater_clear_existing(tmp_path):
+    updater = LogFileUpdater()
+    log_file = tmp_path / "test.log"
+    log_file.write_text("line1\nline2\n", encoding="utf8")
+    updater.clear(log_file)
+    assert log_file.read_text(encoding="utf8") == ""
+
+
+def test_log_file_updater_clear_missing_creates_empty(tmp_path):
+    updater = LogFileUpdater()
+    log_file = tmp_path / "missing.log"
+    updater.clear(log_file)
+    assert log_file.exists()
+    assert log_file.read_text(encoding="utf8") == ""

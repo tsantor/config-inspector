@@ -61,3 +61,13 @@ class PlainTextUpdater(ConfigUpdater):
 
     def update(self, filepath: Path, content: str) -> None:
         filepath.write_text(content, encoding="utf8", errors="replace")
+
+
+class LogFileUpdater:
+    """Clears log files by truncating them in place."""
+
+    def clear(self, filepath: Path) -> None:
+        # Open for read/write, creating the file when missing, then truncate in place.
+        with filepath.open("a+b") as file_handle:
+            file_handle.truncate(0)
+            file_handle.flush()

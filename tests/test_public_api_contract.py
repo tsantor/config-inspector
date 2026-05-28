@@ -9,6 +9,7 @@ from config_inspector.file_content.application.ports import SizeFormatter
 from config_inspector.file_content.domain.entities import FileMeta
 from config_inspector.registry import FileRegistry
 from config_inspector.updaters import ConfigUpdater
+from config_inspector.updaters import LogFileUpdater
 from config_inspector.updaters import PlainTextUpdater
 from config_inspector.updaters import updater_factory
 
@@ -128,6 +129,14 @@ def test_signature_lock_file_services():
 
 
 def test_signature_lock_updater_symbols():
+    _assert_signature(
+        LogFileUpdater.clear,
+        [
+            ("self", inspect.Parameter.empty, NO_DEFAULT),
+            ("filepath", Path, NO_DEFAULT),
+        ],
+        expected_return=None,
+    )
     _assert_signature(
         PlainTextUpdater.update,
         [

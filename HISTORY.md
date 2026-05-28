@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 0.2.0 (2026-05-28)
+- ADDED: Log file clearing support via in-place truncation through the new `LogFileUpdater` API.
+- ADDED: Public API export for `LogFileUpdater` at package and `updaters` module levels.
+- ADDED: Tests covering log clearing for existing log files and missing log-file creation behavior.
+
 ## 0.1.6 (2026-04-20)
 - CHANGED: Updated build/tooling stack in `pyproject.toml` (Hatch/hatchling-based build flow and aligned dev/test toolchain).
 - CHANGED: Versioning/release workflow now uses `pyproject.toml` as version source of truth.

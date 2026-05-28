@@ -5,6 +5,7 @@ from .file_content import FileMetadataService
 from .registry import FileRegistry
 from .updaters import IniConfigUpdater
 from .updaters import JsonConfigUpdater
+from .updaters import LogFileUpdater
 from .updaters import PlainTextUpdater
 from .updaters import TomlConfigUpdater
 from .updaters import updater_factory
@@ -19,6 +20,7 @@ __all__ = [
     "FileRegistry",
     "IniConfigUpdater",
     "JsonConfigUpdater",
+    "LogFileUpdater",
     "PlainTextUpdater",
     "TomlConfigUpdater",
     "updater_factory",
