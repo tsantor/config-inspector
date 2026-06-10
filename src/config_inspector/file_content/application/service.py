@@ -44,13 +44,12 @@ class FileMetadataService:
     def get_lang(self, filepath: Path) -> str:
         return self.lang_mapper.get(filepath.suffix.lower(), "text")
 
-    def get_metadata(self, filepath: Path, label: str | None = None) -> FileMeta:
+    def get_metadata(self, filepath: Path) -> FileMeta:
         stat = filepath.stat()
         tz = datetime.now().astimezone().tzinfo
         modified_dt = datetime.fromtimestamp(stat.st_mtime, tz=tz)
 
         return FileMeta(
-            label=label or filepath.stem,
             filepath=filepath,
             name=filepath.name,
             ext=filepath.suffix.lower(),
@@ -78,13 +77,13 @@ class FileContentService:
     def is_valid_size(self, filepath: Path) -> bool:
         return self.size_policy.is_valid(filepath)
 
-    def get_payload(self, filepath: Path, key: str | None, label: str | None = None) -> dict:
+    def get_payload(self, filepath: Path, key: str | None) -> dict:
         if not filepath.is_file():
             return {}
 
         self.size_policy.ensure_within_limit(filepath)
 
-        meta = self.metadata_service.get_metadata(filepath, label)
+        meta = self.metadata_service.get_metadata(filepath)
         content = self.file_reader.read(filepath)
         payload = self.payload_mapper.assemble(meta, content)
 

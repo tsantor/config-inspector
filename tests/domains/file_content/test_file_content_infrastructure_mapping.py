@@ -18,7 +18,6 @@ def test_payload_assembler_returns_file_payload():
 
     payload = assembler.assemble(
         FileMeta(
-            label="l",
             filepath=dummy_path,
             name="dummy.txt",
             ext=".txt",

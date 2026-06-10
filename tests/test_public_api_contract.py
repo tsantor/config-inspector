@@ -99,7 +99,6 @@ def test_signature_lock_file_services():
         [
             ("self", inspect.Parameter.empty, NO_DEFAULT),
             ("filepath", Path, NO_DEFAULT),
-            ("label", str | NoneType, None),
         ],
         expected_return=FileMeta,
     )
@@ -122,7 +121,6 @@ def test_signature_lock_file_services():
             ("self", inspect.Parameter.empty, NO_DEFAULT),
             ("filepath", Path, NO_DEFAULT),
             ("key", str, NO_DEFAULT),
-            ("label", str | NoneType, None),
         ],
         expected_return=dict,
     )

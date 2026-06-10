@@ -29,8 +29,7 @@ def test_file_metadata_service(tmp_path):
         size_formatter=DummySizeFormatter(), datetime_formatter=DummyDateTimeFormatter()
     )
 
-    meta = service.get_metadata(file, label="mylabel")
-    assert meta.label == "mylabel"
+    meta = service.get_metadata(file)
     assert meta.filepath == file
     assert meta.name == "test.py"
     assert meta.ext == ".py"
@@ -48,9 +47,8 @@ def test_file_content_service_valid(tmp_path):
     )
     content_service = FileContentService(meta_service, max_size_bytes=100)
 
-    payload = content_service.get_payload(file, key="myfile", label="lbl")
+    payload = content_service.get_payload(file, key="myfile")
     assert "myfile" in payload
-    assert payload["myfile"]["label"] == "lbl"
     assert payload["myfile"]["name"] == "test.txt"
     assert payload["myfile"]["ext"] == ".txt"
     assert payload["myfile"]["size"].endswith("bytes")
@@ -93,8 +91,7 @@ def test_file_content_service_no_key(tmp_path):
     )
     content_service = FileContentService(meta_service, max_size_bytes=100)
 
-    payload = content_service.get_payload(file, key=None, label="lbl")
-    assert payload["label"] == "lbl"
+    payload = content_service.get_payload(file, key=None)
     assert payload["name"] == "test.txt"
     assert payload["ext"] == ".txt"
     assert payload["size"].endswith("bytes")
@@ -153,7 +150,6 @@ def test_payload_assembler_returns_file_payload():
 
     payload = assembler.assemble(
         FileMeta(
-            label="l",
             filepath=dummy_path,
             name="dummy.txt",
             ext=".txt",

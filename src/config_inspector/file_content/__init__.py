@@ -27,8 +27,8 @@ class FileContentService:
     def is_valid_size(self, filepath: Path) -> bool:
         return self._service.is_valid_size(filepath)
 
-    def get_payload(self, filepath: Path, key: str, label: str | None = None) -> dict:
-        return self._service.get_payload(filepath, key, label)
+    def get_payload(self, filepath: Path, key: str) -> dict:
+        return self._service.get_payload(filepath, key)
 
 
 __all__ = [

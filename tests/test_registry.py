@@ -6,14 +6,13 @@ EXPECTED_FILE_COUNT = 2
 
 
 class DummyMeta:
-    def __init__(self, path, label):
+    def __init__(self, path):
         self.path = str(path)
-        self.label = label
 
 
 class DummyMetadataService:
-    def get_metadata(self, filepath, label=None):
-        return DummyMeta(filepath, label)
+    def get_metadata(self, filepath):
+        return DummyMeta(filepath)
 
 
 def test_register_and_get_all_metadata(tmp_path):
@@ -31,9 +30,7 @@ def test_register_and_get_all_metadata(tmp_path):
     metas = registry.get_all_metadata()
     assert len(metas) == EXPECTED_FILE_COUNT
     assert metas[0].path == str(file1)
-    assert metas[0].label == "A"
     assert metas[1].path == str(file2)
-    assert metas[1].label is None
 
 
 def test_register_nonexistent_file(tmp_path):

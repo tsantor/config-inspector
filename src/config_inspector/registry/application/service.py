@@ -20,10 +20,7 @@ class RegistryService:
 
     def get_all_metadata(self) -> list[FileMeta]:
         return [
-            self.metadata_provider.get_metadata(
-                entry.filepath,
-                entry.label,
-            )
+            self.metadata_provider.get_metadata(entry.filepath)
             for entry in self._files
             if entry.filepath.is_file()
         ]

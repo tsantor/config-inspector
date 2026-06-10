@@ -6,7 +6,6 @@ from pathlib import Path
 
 @dataclass
 class FileMeta:
-    label: str
     filepath: Path
     name: str
     ext: str
@@ -16,7 +15,6 @@ class FileMeta:
 
     def to_dict(self) -> dict:
         return {
-            "label": self.label,
             "filepath": str(self.filepath),
             "name": self.name,
             "ext": self.ext,
